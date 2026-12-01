@@ -68,7 +68,7 @@ table.h input{width:100%;border:1px solid #D1D5DB;border-radius:6px;height:34px;
 <script>
 'use strict';
 /* ===================== DATOS POR DEFECTO ===================== */
-const VERSION = 'v1.0';
+const VERSION = 'v1.1';
 const DEF_WORKERS = []; // la lista de personal se carga desde Ajustes (no se publica)
 const H = (h, m) => h * 60 + m;
 const DEF_CFG = {
@@ -407,11 +407,12 @@ function scrAj() {
   ${c.feriados.slice().sort().map(f => `<div class="row between card" style="padding:6px 12px"><span>${DN[wd(f)]} ${dmy(f)}</span><button class="btn sec" style="height:36px" onclick="delFer('${f}')">Quitar</button></div>`).join('')}
   <div class="row"><input type="date" id="nf" class="field" style="flex:1"><button class="btn" onclick="addFer()">Agregar</button></div>
   <div class="sec-t">Trabajadores</div>
-  <div class="small">Desmarcar "Controla" para quien no marca tarjeta. Quien deja la empresa: poner fecha de término (no se borra).</div>
+  <div class="small">Desmarcar "Controla" para quien no marca tarjeta. Quien deja la empresa: mejor poner fecha de término (así se conserva lo digitado). "Quitar" lo borra de la lista junto con sus días digitados.</div>
   ${DB.workers.map(w => `<div class="card" style="flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px">
      <div class="n" style="font-size:14px">${w.id}. ${esc(w.nombre)} <span class="small">${esc(w.rut)}</span></div>
      <div class="row"><label class="row small" style="gap:6px;flex:1"><input type="checkbox" ${w.controla !== 'N' ? 'checked' : ''} onchange="setW(${w.id},'controla',this.checked?'S':'N')" style="width:22px;height:22px">Controla tarjeta</label>
-     <label class="small">Término <input type="date" value="${w.termino || ''}" onchange="setW(${w.id},'termino',this.value)" style="height:34px"></label></div></div>`).join('')}
+     <label class="small">Término <input type="date" value="${w.termino || ''}" onchange="setW(${w.id},'termino',this.value)" style="height:34px"></label>
+     <button class="btn sec" style="height:36px;color:#991B1B" onclick="delW(${w.id})">Quitar</button></div></div>`).join('')}
   <div class="sec-t">Agregar trabajador</div>
   <input id="nn" class="field" placeholder="APELLIDOS NOMBRES"><input id="nr" class="field" placeholder="RUT (12.345.678-9)">
   <label class="lbl">Fecha de ingreso</label><input id="ni" type="date" class="field">
@@ -431,6 +432,16 @@ function setHor(i, j, v) {
 function addFer() { const v = document.getElementById('nf').value; if (v && !DB.cfg.feriados.includes(v)) { DB.cfg.feriados.push(v); save(); render(); } }
 function delFer(f) { DB.cfg.feriados = DB.cfg.feriados.filter(x => x !== f); save(); render(); }
 function setW(id, k, v) { const w = W(id); w[k] = v; save(); toast('Guardado'); }
+function delW(id) {
+  const w = W(id); if (!w) return;
+  const ks = Object.keys(DB.recs).filter(k => k.startsWith(id + '|'));
+  const q = ks.length ? '¿Quitar a ' + w.nombre + '?\n\nTiene ' + ks.length + ' día(s) digitados que también se borrarán. Si dejó la empresa, es mejor poner fecha de término.' : '¿Quitar a ' + w.nombre + ' de la lista?';
+  if (!confirm(q)) return;
+  ks.forEach(k => delete DB.recs[k]);
+  DB.workers = DB.workers.filter(x => x.id !== id);
+  if (UI.tw === id) UI.tw = null;
+  save(); toast('Quitado'); render();
+}
 function addW() {
   const n = document.getElementById('nn').value.trim().toUpperCase().replace(/\s+/g, ' ');
   if (!n) return toast('Falta el nombre');
