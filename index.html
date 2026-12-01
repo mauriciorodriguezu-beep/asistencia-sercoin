@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#1F2A44">
+<title>Asistencia Sercoin</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#F4F5F7;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;-webkit-tap-highlight-color:transparent}
+button,input,select{font-family:inherit;font-size:15px}
+#app{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.top{background:#1F2A44;color:#fff;padding:14px 16px;display:flex;flex-direction:column;gap:12px;position:sticky;top:0;z-index:5}
+.row{display:flex;align-items:center;gap:10px}
+.between{justify-content:space-between}
+.h1{font-size:18px;font-weight:700}
+.sub{font-size:12px;color:#C7D0E4}
+.ibtn{width:44px;height:44px;border:0;border-radius:10px;background:#2B3858;color:#fff;font-size:22px;flex:none}
+.datebox{flex:1;text-align:center;position:relative}
+.datebox input{position:absolute;inset:0;opacity:0;width:100%}
+.bar{height:8px;background:#3A4870;border-radius:4px;overflow:hidden}.bar>div{height:8px;background:#F59E0B}
+.main{flex:1;padding:12px 14px 84px;display:flex;flex-direction:column;gap:8px}
+.field{width:100%;height:44px;border:1px solid #D1D5DB;border-radius:10px;padding:0 12px;background:#fff}
+.lbl{font-size:12px;color:#4B5563;margin-bottom:4px;display:block}
+.card{background:#fff;border-radius:12px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:8px;border:2px solid transparent;width:100%;text-align:left}
+.card.next{border-color:#F59E0B}
+.card .n{font-size:15px;font-weight:600}
+.card .d{font-size:13px;color:#6B7280;margin-top:2px}
+.chip{font-size:12px;font-weight:600;padding:4px 9px;border-radius:999px;white-space:nowrap;flex:none}
+.c-ok{background:#DCFCE7;color:#14532D}.c-warn{background:#FFEDD5;color:#7C2D12}.c-rev{background:#FEE2E2;color:#991B1B}
+.c-falla{background:#B91C1C;color:#fff}.c-nov{background:#DBEAFE;color:#1E3A8A}.c-pend{background:#FEF3C7;color:#92400E}.c-gray{background:#E5E7EB;color:#374151}
+.banner{background:#E5E7EB;border-radius:10px;padding:10px 12px;font-size:13px;color:#374151}
+.nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:center;background:#fff;border-top:1px solid #E5E7EB;z-index:6}
+.nav>div{max-width:480px;width:100%;display:grid;grid-template-columns:repeat(4,1fr)}
+.nav button{height:62px;border:0;background:#fff;font-size:13px;color:#4B5563;border-top:3px solid transparent}
+.nav button.on{color:#1F2A44;font-weight:700;border-top-color:#F59E0B}
+.boxes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.box{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px 12px;text-align:left}
+.box.on{border:2px solid #F59E0B;background:#FFFBEB}
+.box.bad{border:2px solid #DC2626;background:#FEF2F2}
+.box .t{font-size:12px;color:#4B5563}.box .v{font-size:28px;font-weight:700;min-height:36px;font-variant-numeric:tabular-nums}
+.calc{background:#fff;border:1px solid #E5E7EB;border-radius:12px;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);text-align:center}
+.calc .t{font-size:11px;color:#4B5563}.calc .v{font-size:17px;font-weight:700}
+.estado{font-size:13px;font-weight:600;text-align:center;padding:6px;border-radius:8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.tg{height:42px;padding:0 13px;border-radius:999px;border:1px solid #CBD5E1;background:#fff;color:#1F2A44}
+.tg.on{background:#1F2A44;color:#fff;border-color:#1F2A44}
+.pad{background:#E5E7EB;padding:8px;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;position:sticky;bottom:0}
+.pad button{height:54px;border:0;border-radius:10px;background:#fff;font-size:24px;font-weight:600;color:#111827}
+.pad button.alt{background:#D1D5DB;font-size:15px}
+.pad button.go{grid-column:1/4;background:#1F2A44;color:#fff;font-size:17px;font-weight:700}
+.btn{height:46px;border-radius:10px;border:0;background:#1F2A44;color:#fff;font-weight:600;padding:0 14px}
+.btn.sec{background:#fff;color:#1F2A44;border:1px solid #CBD5E1}
+.sec-t{font-size:14px;font-weight:700;margin:14px 0 6px;color:#1F2A44}
+table.h{width:100%;border-collapse:collapse;background:#fff;border-radius:10px;font-size:13px}
+table.h td,table.h th{padding:4px;border-bottom:1px solid #EEE;text-align:center}
+table.h input{width:100%;border:1px solid #D1D5DB;border-radius:6px;height:34px;font-size:13px;padding:0 2px}
+.toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:9;opacity:0;transition:opacity .2s;pointer-events:none}
+.toast.on{opacity:1}
+.small{font-size:12px;color:#6B7280}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script>
+'use strict';
+/* ===================== DATOS POR DEFECTO ===================== */
+const VERSION = 'v1.0';
+const DEF_WORKERS = []; // la lista de personal se carga desde Ajustes (no se publica)
+const H = (h, m) => h * 60 + m;
+const DEF_CFG = {
+  ini: '2026-11-25', fin: '2026-12-24', tol: 5,
+  // [entrada, inicio colación, fin colación, salida] en minutos; null = no laboral. 0=Lunes
+  horario: [[H(8,0),H(13,0),H(14,0),H(18,0)], [H(8,0),H(13,0),H(14,0),H(18,0)],
+            [H(8,0),H(13,0),H(14,0),H(17,0)], [H(8,0),H(13,0),H(14,0),H(17,0)],
+            [H(8,0),H(13,0),H(14,0),H(17,0)], null, null],
+  feriados: ['2026-12-08', '2026-12-25', '2027-01-01']
+};
+const KEY = 'asistencia_sercoin_v1';
+let DB;
+function load() {
+  try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) { DB = null; }
+  if (!DB || !DB.cfg) DB = { cfg: JSON.parse(JSON.stringify(DEF_CFG)), workers: JSON.parse(JSON.stringify(DEF_WORKERS)), recs: {}, backup: null };
+}
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(DB)); }
+  catch (e) { alert('No se pudo guardar en el teléfono: ' + e.message); }
+}
+
+/* ===================== FECHAS ===================== */
+const DN = ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'];
+const DL = ['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'];
+const pd = s => new Date(s + 'T12:00:00');
+const fd = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const addD = (s, n) => { const d = pd(s); d.setDate(d.getDate() + n); return fd(d); };
+const wd = s => (pd(s).getDay() + 6) % 7;
+const dmy = s => s.slice(8,10) + '-' + s.slice(5,7) + '-' + s.slice(0,4);
+const dm = s => s.slice(8,10) + '-' + s.slice(5,7);
+const today = () => fd(new Date());
+function periodDays() { const out = []; let s = DB.cfg.ini; while (s <= DB.cfg.fin && out.length < 62) { out.push(s); s = addD(s, 1); } return out; }
+function semana(s) { const m0 = addD(DB.cfg.ini, -wd(DB.cfg.ini)); return Math.floor((pd(s) - pd(m0)) / 864e5 / 7) + 1; }
+
+/* ===================== CÁLCULO (mismas reglas que el Excel) ===================== */
+const rk = (id, s) => id + '|' + s;
+const hm = m => String(Math.floor(m/60)).padStart(2,'0') + ':' + String(m%60).padStart(2,'0');
+function parseHM(s) {
+  if (!s) return null;
+  if (!/^\d{3,4}$/.test(s)) return NaN;
+  const n = +s, h = Math.floor(n / 100), m = n % 100;
+  return (h > 23 || m > 59) ? NaN : h * 60 + m;
+}
+const fmtMark = s => { const v = parseHM(s); return v === null ? '' : Number.isNaN(v) ? s : hm(v); };
+function tipoDia(w, s) {
+  if (w.controla === 'N') return 'NC';
+  if (w.ingreso && s < w.ingreso) return 'NC';
+  if (w.termino && s > w.termino) return 'NC';
+  if (DB.cfg.feriados.includes(s)) return 'FER';
+  return DB.cfg.horario[wd(s)] ? 'LAB' : 'NOLAB';
+}
+function calc(w, s) {
+  const r = DB.recs[rk(w.id, s)], tipo = tipoDia(w, s);
+  const o = { tipo, atr: 0, ant: 0, he: 0, falla: 0, estado: '', digit: !!r, r };
+  if (!r) { o.estado = tipo === 'LAB' ? 'PENDIENTE' : ''; return o; }
+  const raw = r.m || ['','','',''], t = raw.map(parseHM);
+  const n = raw.filter(x => x).length, err = t.some(x => Number.isNaN(x));
+  const nov = r.nov || '', tol = +DB.cfg.tol;
+  const orden = n === 4 && !err && t[0] < t[1] && t[1] < t[2] && t[2] < t[3];
+  const h = DB.cfg.horario[wd(s)];
+  if (tipo === 'LAB' && orden && nov !== 'PD' && nov !== 'LIC') {
+    const a1 = t[0] - h[0], a2 = t[2] - h[2];
+    const atr = (a1 > tol ? a1 : 0) + (a2 > tol ? a2 : 0);
+    const ant = Math.max(0, h[1] - t[1]) + Math.max(0, h[3] - t[3]);
+    const pm = (nov === 'PH' && r.ph > 0) ? Math.round(r.ph * 60) : 0;
+    o.atr = Math.max(0, atr - pm);
+    o.ant = Math.max(0, ant - Math.max(0, pm - atr));
+    o.he = Math.max(0, t[3] - h[3]);
+  } else if ((tipo === 'NOLAB' || tipo === 'FER') && !err) {
+    if (orden) o.he = (t[1] - t[0]) + (t[3] - t[2]);
+    else if (n === 2 && raw[0] && raw[3] && t[3] > t[0]) o.he = t[3] - t[0];
+  }
+  o.falla = (tipo === 'LAB' && n === 0 && !nov) ? 1 : 0;
+  let e;
+  if (err) e = 'REVISAR: hora mal digitada';
+  else if ((tipo === 'NOLAB' || tipo === 'FER') && n > 0) e = 'REVISAR: marca en fin de semana/feriado';
+  else if (tipo === 'NC' && n > 0) e = 'REVISAR: marca sin contrato vigente';
+  else if ((nov === 'PD' || nov === 'LIC') && n > 0) e = 'REVISAR: novedad con marcas';
+  else if (n > 0 && n < 4) e = 'REVISAR: marca incompleta';
+  else if (n === 4 && !orden) e = 'REVISAR: horas fuera de orden';
+  else if (nov === 'PH' && !(r.ph > 0)) e = 'REVISAR: faltan horas de permiso';
+  else if (o.falla) e = 'FALLA';
+  else if (nov) e = NOVL[nov];
+  else if (n === 4) e = 'OK';
+  else e = '';
+  if (e.startsWith('REVISAR') && r.rev) e = 'REVISADO';
+  o.estado = e;
+  return o;
+}
+const NOVL = { PH: 'PERMISO HRS', PD: 'PERMISO DIA', LIC: 'LICENCIA' };
+function chipFor(o) {
+  const e = o.estado;
+  if (e === 'PENDIENTE') return ['Digitar', 'c-pend'];
+  if (e.startsWith('REVISAR')) return ['Revisar', 'c-rev'];
+  if (e === 'FALLA') return ['Falla', 'c-falla'];
+  if (e === 'PERMISO HRS' || e === 'PERMISO DIA' || e === 'LICENCIA') return [e === 'LICENCIA' ? 'Licencia' : e === 'PERMISO DIA' ? 'Permiso día' : 'Permiso hrs', 'c-nov'];
+  const p = [];
+  if (o.atr) p.push('Atraso ' + o.atr + '′');
+  if (o.ant) p.push('Antic. ' + o.ant + '′');
+  if (o.he) p.push('Extra ' + o.he + '′');
+  if (e === 'REVISADO') return [p.length ? 'Revisado · ' + p.join(' · ') : 'Revisado', 'c-gray'];
+  if (p.length) return [p.join(' · '), 'c-warn'];
+  if (e === 'OK') return ['OK', 'c-ok'];
+  return ['', ''];
+}
+
+/* ===================== ESTADO UI ===================== */
+let UI = { scr: 'dia', fecha: null, q: '', wid: null, box: 0, fresh: true, from: 'dia', tw: null };
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const W = id => DB.workers.find(w => w.id === id);
+const activos = s => DB.workers.filter(w => tipoDia(w, s) !== 'NC');
+function toast(t) { const el = document.getElementById('toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.k); toast.k = setTimeout(() => el.classList.remove('on'), 1800); }
+function go(scr, extra) { Object.assign(UI, { scr }, extra || {}); render(); window.scrollTo(0, 0); }
+function revisarList() {
+  const out = [];
+  for (const s of periodDays()) for (const w of DB.workers) {
+    if (!DB.recs[rk(w.id, s)]) continue;
+    const o = calc(w, s);
+    if (o.estado.startsWith('REVISAR')) out.push({ w, s, o });
+  }
+  return out;
+}
+function navHTML() {
+  const n = revisarList().length;
+  const b = (k, t) => `<button class="${UI.scr === k ? 'on' : ''}" onclick="go('${k}')">${t}</button>`;
+  return `<div class="nav"><div>${b('dia','Día')}${b('trab','Trabajador')}${b('rev','Revisar' + (n ? ' (' + n + ')' : ''))}${b('aj','Ajustes')}</div></div>`;
+}
+function marksTxt(o) {
+  const r = o.r; if (!r) return 'Sin digitar';
+  if (r.sm) return 'Sin marcas';
+  const m = (r.m || []).map(x => fmtMark(x) || '—');
+  return m.join(' · ') + (r.nov ? ' · ' + NOVL[r.nov] + (r.nov === 'PH' && r.ph ? ' ' + r.ph + ' h' : '') : '');
+}
+
+/* ===================== PANTALLA DÍA ===================== */
+function scrDia() {
+  const s = UI.fecha, tipoD = DB.cfg.feriados.includes(s) ? 'FER' : DB.cfg.horario[wd(s)] ? 'LAB' : 'NOLAB';
+  const act = activos(s), dig = act.filter(w => DB.recs[rk(w.id, s)]).length;
+  const q = UI.q.trim().toLowerCase();
+  const list = DB.workers.filter(w => !q || w.nombre.toLowerCase().includes(q) || String(w.id) === q);
+  const nextId = tipoD === 'LAB' ? (act.find(w => !DB.recs[rk(w.id, s)]) || {}).id : null;
+  const fuera = s < DB.cfg.ini || s > DB.cfg.fin;
+  const bk = DB.backup ? Math.floor((Date.now() - DB.backup) / 864e5) : null;
+  let h = `<div class="top">
+    <div class="row between"><div class="h1">Asistencia Sercoin</div>
+    <button class="sub" style="background:none;border:0;color:${bk === null || bk > 6 ? '#FCD34D' : '#C7D0E4'}" onclick="go('aj')">Respaldo: ${bk === null ? 'nunca' : bk === 0 ? 'hoy' : 'hace ' + bk + ' d'}</button></div>
+    <div class="row" style="background:#2B3858;border-radius:12px;padding:6px">
+      <button class="ibtn" aria-label="Día anterior" onclick="go('dia',{fecha:addD(UI.fecha,-1)})">‹</button>
+      <div class="datebox"><div class="sub">Tarjetas del día (tocar para cambiar)</div><div style="font-size:17px;font-weight:600">${DL[wd(s)]} ${dmy(s)}</div>
+        <input type="date" value="${s}" aria-label="Elegir fecha" onchange="if(this.value)go('dia',{fecha:this.value})"></div>
+      <button class="ibtn" aria-label="Día siguiente" onclick="go('dia',{fecha:addD(UI.fecha,1)})">›</button>
+    </div>
+    ${tipoD === 'LAB' ? `<div><div class="row between sub" style="margin-bottom:5px"><span>Digitadas ${dig} de ${act.length}</span><span>${act.length - dig ? (act.length - dig) + ' pendientes' : 'Día completo ✓'}</span></div>
+      <div class="bar"><div style="width:${act.length ? Math.round(dig / act.length * 100) : 0}%"></div></div></div>` : ''}
+  </div><div class="main">`;
+  if (fuera) h += `<div class="banner" style="background:#FEF3C7">Esta fecha está fuera del período configurado (${dm(DB.cfg.ini)} al ${dm(DB.cfg.fin)}). No saldrá en las exportaciones.</div>`;
+  if (tipoD !== 'LAB') h += `<div class="banner">${tipoD === 'FER' ? 'Feriado' : DL[wd(s)]}: día no laboral. Digite solo las tarjetas que tengan marcas.</div>`;
+  h += `<label class="lbl" for="q">Buscar trabajador o N°</label><input id="q" class="field" value="${esc(UI.q)}" placeholder="Ej: Araya o 12" oninput="UI.q=this.value;renderList()">`;
+  if (!DB.workers.length) h += `<div class="banner" style="background:#FEF3C7">Aún no hay trabajadores. Vaya a <b>Ajustes → Restaurar respaldo / cargar personal</b> y elija el archivo <b>personal_sercoin.json</b> que le envió Mauricio.</div>`;
+  h += `<div id="lista" style="display:flex;flex-direction:column;gap:8px">${listHTML(list, s, nextId)}</div></div>`;
+  return h + navHTML();
+}
+function listHTML(list, s, nextId) {
+  return list.map(w => {
+    const o = calc(w, s);
+    if (o.tipo === 'NC') return '';
+    const [ct, cc] = chipFor(o);
+    return `<button class="card ${w.id === nextId ? 'next' : ''}" onclick="openDig(${w.id},'${s}','dia')">
+      <div><div class="n">${w.id}. ${esc(w.nombre)}</div><div class="d">${w.id === nextId ? 'Siguiente por digitar' : esc(marksTxt(o))}</div></div>
+      ${ct ? `<span class="chip ${cc}">${ct}</span>` : ''}</button>`;
+  }).join('') || '<div class="small">Sin resultados.</div>';
+}
+function renderList() {
+  const s = UI.fecha, q = UI.q.trim().toLowerCase();
+  const tipoD = DB.cfg.feriados.includes(s) ? 'FER' : DB.cfg.horario[wd(s)] ? 'LAB' : 'NOLAB';
+  const nextId = tipoD === 'LAB' ? (activos(s).find(w => !DB.recs[rk(w.id, s)]) || {}).id : null;
+  document.getElementById('lista').innerHTML = listHTML(DB.workers.filter(w => !q || w.nombre.toLowerCase().includes(q) || String(w.id) === q), s, nextId);
+}
+
+/* ===================== PANTALLA DIGITAR ===================== */
+function openDig(id, s, from) {
+  const r = DB.recs[rk(id, s)];
+  const m = r && r.m ? r.m : ['','','',''];
+  let box = m.findIndex(x => !x); if (box < 0) box = 0;
+  go('dig', { wid: id, fecha: s, box, fresh: true, from });
+}
+function getRec(create) {
+  const k = rk(UI.wid, UI.fecha);
+  if (!DB.recs[k] && create) DB.recs[k] = { m: ['','','',''], nov: '', ph: 0, sm: false, rev: false };
+  return DB.recs[k];
+}
+function cleanRec() {
+  const k = rk(UI.wid, UI.fecha), r = DB.recs[k];
+  if (r && !r.sm && !r.nov && !(r.m || []).some(x => x)) delete DB.recs[k];
+  else if (r) r.ts = Date.now();
+  save();
+}
+const complete = b => b.length === 4 || (b.length === 3 && +b[0] >= 3);
+function key(d) {
+  const r = getRec(true); r.sm = false; r.rev = false;
+  let b = UI.fresh ? '' : (r.m[UI.box] || '');
+  UI.fresh = false;
+  if (complete(b)) b = '';
+  b += d; r.m[UI.box] = b;
+  if (complete(b)) {
+    if (Number.isNaN(parseHM(b))) { if (navigator.vibrate) navigator.vibrate(150); toast('Hora no válida'); }
+    else if (UI.box < 3) { UI.box++; UI.fresh = true; }
+  }
+  cleanRec(); render();
+}
+function bksp() { const r = getRec(false); if (!r) return; const b = r.m[UI.box] || ''; r.m[UI.box] = b.slice(0, -1); UI.fresh = false; r.rev = false; cleanRec(); render(); }
+function vacia() { const r = getRec(false); if (r) { r.m[UI.box] = ''; r.rev = false; cleanRec(); } if (UI.box < 3) { UI.box++; UI.fresh = true; } render(); }
+function selBox(i) { UI.box = i; UI.fresh = true; render(); }
+function setNov(n) {
+  const r = getRec(true); r.rev = false;
+  if (n === 'SM') { const on = !r.sm; r.sm = on; if (on) { r.m = ['','','','']; r.nov = ''; } }
+  else { r.nov = r.nov === n ? '' : n; r.sm = false; if (r.nov !== 'PH') r.ph = 0; }
+  cleanRec(); render();
+  if (n === 'PH' && r.nov === 'PH') setTimeout(() => { const el = document.getElementById('ph'); if (el) el.focus(); }, 50);
+}
+function setPH(v) { const r = getRec(true); r.ph = parseFloat(String(v).replace(',', '.')) || 0; r.rev = false; cleanRec(); const o = calc(W(UI.wid), UI.fecha); document.getElementById('calcbox').innerHTML = calcHTML(o); }
+function calcHTML(o) {
+  const f = v => v ? v + ' min' : '—';
+  const e = o.estado || (o.digit ? '' : 'Sin digitar');
+  const ec = e.startsWith('REVISAR') ? 'c-rev' : e === 'FALLA' ? 'c-falla' : e === 'OK' ? 'c-ok' : e === 'PENDIENTE' ? 'c-pend' : 'c-gray';
+  return `<div class="calc"><div><div class="t">Atraso</div><div class="v" style="color:${o.atr ? '#B91C1C' : '#9CA3AF'}">${f(o.atr)}</div></div>
+    <div><div class="t">Salida antic.</div><div class="v" style="color:${o.ant ? '#B91C1C' : '#9CA3AF'}">${f(o.ant)}</div></div>
+    <div><div class="t">Hora extra</div><div class="v" style="color:${o.he ? '#15803D' : '#9CA3AF'}">${f(o.he)}</div></div></div>
+    ${e ? `<div class="estado ${ec}">${esc(e === 'PENDIENTE' ? 'Sin digitar' : e)}</div>` : ''}`;
+}
+function scrDig() {
+  const w = W(UI.wid), s = UI.fecha, r = DB.recs[rk(w.id, s)], o = calc(w, s);
+  const m = r && r.m ? r.m : ['','','',''], hr = DB.cfg.horario[wd(s)];
+  const act = activos(s), pos = act.findIndex(x => x.id === w.id) + 1;
+  const names = ['Entrada mañana', 'Salida colación', 'Regreso colación', 'Salida tarde'];
+  const boxes = m.map((b, i) => {
+    let v = b ? (complete(b) ? fmtMark(b) : (b.length <= 2 ? b : b.slice(0, -2) + ':' + b.slice(-2))) : '';
+    const bad = b && complete(b) && Number.isNaN(parseHM(b));
+    return `<button class="box ${UI.box === i ? 'on' : ''} ${bad ? 'bad' : ''}" onclick="selBox(${i})"><div class="t">${names[i]}${hr ? ' · ' + hm(hr[i]) : ''}</div><div class="v">${esc(v)}${UI.box === i ? '<span style="color:#F59E0B">_</span>' : ''}</div></button>`;
+  }).join('');
+  const nv = r ? r.nov : '', sm = r && r.sm;
+  return `<div class="top"><div class="row">
+      <button class="ibtn" aria-label="Volver" onclick="back()">‹</button>
+      <div style="flex:1;min-width:0"><div style="font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${w.id}. ${esc(w.nombre)}</div>
+      <div class="sub">${DL[wd(s)]} ${dmy(s)}${hr ? ' · Salida ' + hm(hr[3]) : ' · No laboral'}</div></div>
+      <div class="sub">${pos ? pos + '/' + act.length : ''}</div></div></div>
+    <div class="main" style="padding-bottom:12px">
+      <div class="boxes">${boxes}</div>
+      <div id="calcbox">${calcHTML(o)}</div>
+      <div class="chips">
+        <button class="tg ${nv === 'PH' ? 'on' : ''}" onclick="setNov('PH')">Permiso hrs</button>
+        <button class="tg ${nv === 'PD' ? 'on' : ''}" onclick="setNov('PD')">Permiso día</button>
+        <button class="tg ${nv === 'LIC' ? 'on' : ''}" onclick="setNov('LIC')">Licencia</button>
+        <button class="tg ${sm ? 'on' : ''}" onclick="setNov('SM')">Sin marcas</button>
+      </div>
+      ${nv === 'PH' ? `<div class="row"><label for="ph" class="lbl" style="margin:0">Horas de permiso</label><input id="ph" class="field" style="width:110px" inputmode="decimal" value="${r.ph || ''}" placeholder="Ej: 1,5" oninput="setPH(this.value)"></div>` : ''}
+      ${o.estado.startsWith('REVISAR') ? `<button class="btn sec" onclick="marcarRev(${w.id},'${s}',true)">Marcar como revisado</button>` : ''}
+      ${r ? `<button class="btn sec" style="color:#991B1B" onclick="borrarRec()">Borrar lo digitado en este día</button>` : ''}
+    </div>
+    <div class="pad">
+      ${[1,2,3,4,5,6,7,8,9].map(d => `<button onclick="key('${d}')">${d}</button>`).join('')}
+      <button class="alt" onclick="bksp()">Borrar</button><button onclick="key('0')">0</button><button class="alt" onclick="vacia()">Vacía →</button>
+      <button class="go" onclick="siguiente()">${UI.from === 'dia' ? 'Siguiente tarjeta →' : 'Listo'}</button>
+    </div>`;
+}
+function borrarRec() { if (confirm('¿Borrar lo digitado para este día?')) { delete DB.recs[rk(UI.wid, UI.fecha)]; save(); UI.box = 0; UI.fresh = true; render(); } }
+function back() { if (UI.from === 'trab') go('trab'); else if (UI.from === 'rev') go('rev'); else go('dia'); }
+function siguiente() {
+  if (UI.from !== 'dia') return back();
+  const s = UI.fecha, act = activos(s), i = act.findIndex(x => x.id === UI.wid);
+  const lab = DB.cfg.horario[wd(s)] && !DB.cfg.feriados.includes(s);
+  const order = act.slice(i + 1).concat(act.slice(0, i));
+  const nx = lab ? order.find(x => !DB.recs[rk(x.id, s)]) : null;
+  if (nx) openDig(nx.id, s, 'dia'); else { toast(lab ? 'Día completo ✓' : 'Listo'); go('dia'); }
+}
+function marcarRev(id, s, inDig) { const r = DB.recs[rk(id, s)]; if (r) { r.rev = true; save(); } toast('Marcado como revisado'); render(); }
+
+/* ===================== PANTALLA TRABAJADOR ===================== */
+function scrTrab() {
+  const tw = UI.tw ? W(UI.tw) : null;
+  let h = `<div class="top"><div class="h1">Por trabajador</div>
+    <select class="field" style="color:#111827" onchange="go('trab',{tw:+this.value||null})"><option value="">— Elegir trabajador —</option>
+    ${DB.workers.map(w => `<option value="${w.id}" ${UI.tw === w.id ? 'selected' : ''}>${w.id}. ${esc(w.nombre)}</option>`).join('')}</select>
+    <div class="sub">Período ${dmy(DB.cfg.ini)} al ${dmy(DB.cfg.fin)}</div></div><div class="main">`;
+  if (!tw) h += '<div class="banner">Elija un trabajador para ver o digitar su tarjeta completa del período.</div>';
+  else {
+    const t = { atr: 0, ant: 0, he: 0, falla: 0, pend: 0 };
+    const rows = periodDays().map(s => {
+      const o = calc(tw, s); if (o.tipo === 'NC') return '';
+      t.atr += o.atr; t.ant += o.ant; t.he += o.he; t.falla += o.falla; if (o.estado === 'PENDIENTE') t.pend++;
+      const [ct, cc] = chipFor(o);
+      const gray = o.tipo !== 'LAB' && !o.digit;
+      return `<button class="card" style="${gray ? 'opacity:.55' : ''}" onclick="openDig(${tw.id},'${s}','trab')"><div><div class="n">${DN[wd(s)]} ${dm(s)}${o.tipo === 'FER' ? ' · Feriado' : ''}</div><div class="d">${o.digit ? esc(marksTxt(o)) : o.tipo === 'LAB' ? 'Sin digitar' : 'No laboral'}</div></div>${ct && !gray ? `<span class="chip ${cc}">${ct}</span>` : ''}</button>`;
+    }).join('');
+    h += `<div class="calc" style="grid-template-columns:repeat(4,1fr)"><div><div class="t">Atraso+antic.</div><div class="v">${t.atr + t.ant}′</div></div><div><div class="t">H. extra</div><div class="v">${t.he}′</div></div><div><div class="t">Fallas</div><div class="v">${t.falla}</div></div><div><div class="t">Sin digitar</div><div class="v">${t.pend}</div></div></div>` + rows;
+  }
+  return h + '</div>' + navHTML();
+}
+
+/* ===================== PANTALLA REVISAR ===================== */
+function scrRev() {
+  const L = revisarList();
+  let h = `<div class="top"><div class="h1">Por revisar</div><div class="sub">Período ${dm(DB.cfg.ini)} al ${dm(DB.cfg.fin)} · ${L.length} caso${L.length === 1 ? '' : 's'}</div></div><div class="main">`;
+  if (!L.length) h += '<div class="banner">No hay casos pendientes. ✓</div>';
+  h += L.map(({ w, s, o }) => `<div class="card" style="flex-direction:column;align-items:stretch">
+      <div class="row between"><span class="n">${w.id}. ${esc(w.nombre)}</span><span class="small">${DN[wd(s)]} ${dm(s)}</span></div>
+      <div style="font-size:14px;color:#991B1B;font-weight:600">${esc(o.estado.replace('REVISAR: ', ''))}</div>
+      <div class="d">${esc(marksTxt(o))}</div>
+      <div class="row"><button class="btn" style="flex:1" onclick="openDig(${w.id},'${s}','rev')">Corregir</button>
+      <button class="btn sec" style="flex:1" onclick="marcarRev(${w.id},'${s}')">Marcar revisado</button></div></div>`).join('');
+  h += '<div class="small" style="margin-top:6px">Las fallas (días sin marcas) no aparecen aquí: se registran directo. Un caso marcado como revisado se mantiene con lo calculado.</div>';
+  return h + '</div>' + navHTML();
+}
+
+/* ===================== AJUSTES Y EXPORTACIÓN ===================== */
+const toHM = v => v == null ? '' : hm(v);
+const fromHM = s => { if (!s) return null; const [a, b] = s.split(':'); return +a * 60 + +b; };
+function scrAj() {
+  const c = DB.cfg, bk = DB.backup ? new Date(DB.backup).toLocaleString('es-CL') : 'nunca';
+  let h = `<div class="top"><div class="h1">Ajustes</div><div class="sub">Versión ${VERSION} · datos guardados en este teléfono</div></div><div class="main">
+  <div class="sec-t">Exportar</div>
+  <button class="btn" onclick="expRegistro()">Enviar Registro del período (CSV)</button>
+  <button class="btn" onclick="expResumen()">Enviar Resumen para remuneraciones (CSV)</button>
+  <div class="sec-t">Respaldo</div>
+  <div class="small">Los datos viven solo en este teléfono. Haga un respaldo al menos una vez por semana y envíeselo a Mauricio. Último respaldo: <b>${esc(bk)}</b></div>
+  <button class="btn sec" onclick="expBackup()">Crear y enviar respaldo</button>
+  <label class="btn sec" style="display:flex;align-items:center;justify-content:center">Restaurar respaldo / cargar personal<input type="file" accept=".json,application/json" style="display:none" onchange="impBackup(this.files[0])"></label>
+  <div class="sec-t">Período</div>
+  <div class="row"><div style="flex:1"><label class="lbl">Inicio</label><input type="date" class="field" value="${c.ini}" onchange="setCfg('ini',this.value)"></div>
+  <div style="flex:1"><label class="lbl">Término</label><input type="date" class="field" value="${c.fin}" onchange="setCfg('fin',this.value)"></div></div>
+  <div class="row"><label class="lbl" style="margin:0;flex:1">Tolerancia de atraso (min)</label><input class="field" style="width:80px" inputmode="numeric" value="${c.tol}" onchange="setCfg('tol',+this.value||0)"></div>
+  <div class="sec-t">Horario (vacío = no laboral)</div>
+  <table class="h"><tr><th></th><th>Entrada</th><th>Ini. col.</th><th>Fin col.</th><th>Salida</th></tr>
+  ${DL.map((d, i) => `<tr><td style="text-align:left">${d.slice(0, 3)}</td>${[0, 1, 2, 3].map(j => `<td><input type="time" value="${toHM(c.horario[i] ? c.horario[i][j] : null)}" onchange="setHor(${i},${j},this.value)"></td>`).join('')}</tr>`).join('')}</table>
+  <div class="sec-t">Feriados</div>
+  ${c.feriados.slice().sort().map(f => `<div class="row between card" style="padding:6px 12px"><span>${DN[wd(f)]} ${dmy(f)}</span><button class="btn sec" style="height:36px" onclick="delFer('${f}')">Quitar</button></div>`).join('')}
+  <div class="row"><input type="date" id="nf" class="field" style="flex:1"><button class="btn" onclick="addFer()">Agregar</button></div>
+  <div class="sec-t">Trabajadores</div>
+  <div class="small">Desmarcar "Controla" para quien no marca tarjeta. Quien deja la empresa: poner fecha de término (no se borra).</div>
+  ${DB.workers.map(w => `<div class="card" style="flex-direction:column;align-items:stretch;gap:6px;padding:10px 12px">
+     <div class="n" style="font-size:14px">${w.id}. ${esc(w.nombre)} <span class="small">${esc(w.rut)}</span></div>
+     <div class="row"><label class="row small" style="gap:6px;flex:1"><input type="checkbox" ${w.controla !== 'N' ? 'checked' : ''} onchange="setW(${w.id},'controla',this.checked?'S':'N')" style="width:22px;height:22px">Controla tarjeta</label>
+     <label class="small">Término <input type="date" value="${w.termino || ''}" onchange="setW(${w.id},'termino',this.value)" style="height:34px"></label></div></div>`).join('')}
+  <div class="sec-t">Agregar trabajador</div>
+  <input id="nn" class="field" placeholder="APELLIDOS NOMBRES"><input id="nr" class="field" placeholder="RUT (12.345.678-9)">
+  <label class="lbl">Fecha de ingreso</label><input id="ni" type="date" class="field">
+  <button class="btn" onclick="addW()">Agregar trabajador</button>
+  </div>`;
+  return h + navHTML();
+}
+function setCfg(k, v) { DB.cfg[k] = v; save(); toast('Guardado'); render(); }
+function setHor(i, j, v) {
+  const c = DB.cfg; let row = c.horario[i] ? c.horario[i].slice() : [null, null, null, null];
+  row[j] = fromHM(v);
+  c.horario[i] = row.every(x => x == null) ? null : row;
+  if (c.horario[i] && c.horario[i].some(x => x == null)) toast('Complete las 4 horas del día');
+  else toast('Guardado');
+  save();
+}
+function addFer() { const v = document.getElementById('nf').value; if (v && !DB.cfg.feriados.includes(v)) { DB.cfg.feriados.push(v); save(); render(); } }
+function delFer(f) { DB.cfg.feriados = DB.cfg.feriados.filter(x => x !== f); save(); render(); }
+function setW(id, k, v) { const w = W(id); w[k] = v; save(); toast('Guardado'); }
+function addW() {
+  const n = document.getElementById('nn').value.trim().toUpperCase().replace(/\s+/g, ' ');
+  if (!n) return toast('Falta el nombre');
+  const id = Math.max(0, ...DB.workers.map(w => w.id)) + 1;
+  DB.workers.push({ id, rut: document.getElementById('nr').value.trim(), nombre: n, ingreso: document.getElementById('ni').value || '', termino: '', controla: 'S' });
+  save(); toast('Agregado como N° ' + id); render();
+}
+async function share(name, text, mime) {
+  const blob = new Blob([text], { type: mime });
+  try {
+    const file = new File([blob], name, { type: mime });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); return true; }
+  } catch (e) { if (e.name === 'AbortError') return false; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  return true;
+}
+const csvCell = v => { v = v == null ? '' : String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+const dec = (v, n) => (v ? v.toFixed(n == null ? 2 : n) : '0').replace('.', ',');
+const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
+const stamp = () => DB.cfg.ini.replace(/-/g, '') + '-' + DB.cfg.fin.replace(/-/g, '');
+function expRegistro() {
+  const rows = [['Id','RUT','Nombre','Fecha','Día','Sem','Entrada','Sal. colación','Reg. colación','Salida','Novedad','Permiso hrs','Revisado','Tipo día','Atraso (min)','Sal. antic. (min)','H. extra (min)','Falla','Estado']];
+  for (const w of DB.workers) for (const s of periodDays()) {
+    const o = calc(w, s), r = o.r || {}, m = r.m || ['','','',''];
+    rows.push([w.id, w.rut, w.nombre, dmy(s), DN[wd(s)], semana(s), ...m.map(fmtMark), r.nov ? NOVL[r.nov] : '', r.nov === 'PH' ? dec(r.ph, 1) : '', r.rev ? 'S' : '', o.tipo, o.atr, o.ant, o.he, o.falla, o.estado]);
+  }
+  share('Registro_' + stamp() + '.csv', csv(rows), 'text/csv');
+}
+function expResumen() {
+  const days = periodDays(), nw = Math.max(...days.map(semana));
+  const C = ['HORAS EXTRAS', 'PERMIS. HRS', 'PERMIS. DIAS', 'FALLAS', 'HORAS ATRASOS', 'LICENCIA'];
+  const head = ['N°', 'RUT', 'NOMBRE', 'INGRESO'];
+  for (let k = 1; k <= nw; k++) { const ds = days.filter(s => semana(s) === k); C.forEach(c => head.push('S' + k + ' (' + ds[0].slice(8,10) + '/' + ds[0].slice(5,7) + ' al ' + ds[ds.length-1].slice(8,10) + '/' + ds[ds.length-1].slice(5,7) + ') ' + c)); }
+  C.forEach(c => head.push('TOTAL ' + c)); head.push('SAL. ANTIC. (HRS, incluidas en atrasos)', 'PEND. REVISAR', 'SIN DIGITAR');
+  const rows = [head];
+  for (const w of DB.workers) {
+    const S = Array.from({ length: nw + 1 }, () => [0, 0, 0, 0, 0, 0]); let ant = 0, rev = 0, pend = 0;
+    for (const s of days) {
+      const o = calc(w, s), r = o.r || {}, k = semana(s), a = S[k];
+      a[0] += o.he / 60; if (r.nov === 'PH') a[1] += +r.ph || 0; if (r.nov === 'PD') a[2]++; a[3] += o.falla;
+      a[4] += (o.atr + o.ant) / 60; if (r.nov === 'LIC') a[5]++;
+      ant += o.ant / 60; if (o.estado.startsWith('REVISAR')) rev++; if (o.estado === 'PENDIENTE') pend++;
+    }
+    const row = [w.id, w.rut, w.nombre, w.ingreso ? dmy(w.ingreso) : ''], T = [0, 0, 0, 0, 0, 0];
+    for (let k = 1; k <= nw; k++) S[k].forEach((v, i) => { T[i] += v; row.push([0, 1, 4].includes(i) ? dec(v) : v); });
+    T.forEach((v, i) => row.push([0, 1, 4].includes(i) ? dec(v) : v));
+    row.push(dec(ant), rev, pend);
+    rows.push(row);
+  }
+  share('Resumen_' + stamp() + '.csv', csv(rows), 'text/csv');
+}
+async function expBackup() {
+  const t = new Date(), n = 'Respaldo_Asistencia_' + fd(t) + '.json';
+  const ok = await share(n, JSON.stringify(Object.assign({}, DB, { exportado: t.toISOString(), version: VERSION })), 'application/json');
+  if (ok) { DB.backup = Date.now(); save(); render(); }
+}
+function impBackup(f) {
+  if (!f) return;
+  const rd = new FileReader();
+  rd.onload = () => {
+    try {
+      const d = JSON.parse(rd.result);
+      if (!d.cfg || !d.workers || !d.recs) throw new Error('archivo no reconocido');
+      if (!confirm('Se reemplazarán TODOS los datos de este teléfono por los del respaldo (' + Object.keys(d.recs).length + ' registros). ¿Continuar?')) return;
+      DB = { cfg: d.cfg, workers: d.workers, recs: d.recs, backup: d.backup || null }; save(); toast('Respaldo restaurado'); render();
+    } catch (e) { alert('No se pudo leer el respaldo: ' + e.message); }
+  };
+  rd.readAsText(f);
+}
+
+/* ===================== ARRANQUE ===================== */
+function render() {
+  const a = document.getElementById('app');
+  a.innerHTML = UI.scr === 'dig' ? scrDig() : UI.scr === 'trab' ? scrTrab() : UI.scr === 'rev' ? scrRev() : UI.scr === 'aj' ? scrAj() : scrDia();
+}
+load();
+UI.fecha = today();
+render();
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+</script>
+</body>
+</html>
