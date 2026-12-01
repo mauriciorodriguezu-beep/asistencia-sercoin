@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2A44">
+<title>Cargar personal - Asistencia Sercoin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:#1F2A44;color:#fff;padding:16px}
+.top b{font-size:18px}
+main{max-width:480px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+p{margin:0;font-size:14px;line-height:1.45}
+textarea{width:100%;height:220px;border:1px solid #D1D5DB;border-radius:10px;padding:10px;font-size:13px;font-family:monospace}
+button,a.btn{height:50px;border:0;border-radius:10px;background:#1F2A44;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
+.msg{padding:12px;border-radius:10px;font-size:14px;display:none}
+.ok{background:#DCFCE7;color:#14532D;display:block}.err{background:#FEE2E2;color:#991B1B;display:block}
+</style>
+</head>
+<body>
+<div class="top"><b>Cargar lista de personal</b></div>
+<main>
+<p>1. En WhatsApp, mantenga presionado el mensaje de Mauricio que empieza con <b>{"cfg"</b> y toque <b>Copiar</b>.</p>
+<p>2. Mantenga presionado el recuadro de abajo y toque <b>Pegar</b>.</p>
+<label for="t" style="font-size:12px;color:#4B5563">Texto de la lista de personal</label>
+<textarea id="t" placeholder="Pegue aquí el texto"></textarea>
+<button onclick="cargar()">Cargar</button>
+<div id="m" class="msg"></div>
+<a class="btn" href="./" style="background:#fff;color:#1F2A44;border:1px solid #CBD5E1">Ir a la app</a>
+<p style="font-size:12px;color:#6B7280">Si la app ya tiene datos digitados, se reemplaza solo la lista de trabajadores; lo digitado se mantiene.</p>
+</main>
+<script>
+'use strict';
+const KEY = 'asistencia_sercoin_v1';
+function msg(t, ok) { const m = document.getElementById('m'); m.textContent = t; m.className = 'msg ' + (ok ? 'ok' : 'err'); }
+function cargar() {
+  let d;
+  try { d = JSON.parse(document.getElementById('t').value.trim()); }
+  catch (e) { return msg('El texto no está completo o no es el correcto. Vuelva a copiar el mensaje entero.', false); }
+  const workers = Array.isArray(d) ? d : d && d.workers;
+  if (!Array.isArray(workers) || !workers.length || !workers.every(w => w && w.id && w.nombre))
+    return msg('El texto no contiene una lista de trabajadores válida.', false);
+  let db = null;
+  try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (db && db.cfg) {
+    db.workers = workers;
+  } else {
+    if (!d.cfg) return msg('Falta la configuración en el texto. Pida a Mauricio el texto completo.', false);
+    db = { cfg: d.cfg, workers, recs: {}, backup: null };
+  }
+  try { localStorage.setItem(KEY, JSON.stringify(db)); }
+  catch (e) { return msg('No se pudo guardar: ' + e.message, false); }
+  msg('Listo: ' + workers.length + ' trabajadores cargados. Abriendo la app…', true);
+  setTimeout(() => { location.href = './'; }, 1500);
+}
+</script>
+</body>
+</html>
