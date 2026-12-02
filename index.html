@@ -68,7 +68,7 @@ table.h input{width:100%;border:1px solid #D1D5DB;border-radius:6px;height:34px;
 <script>
 'use strict';
 /* ===================== DATOS POR DEFECTO ===================== */
-const VERSION = 'v1.2';
+const VERSION = 'v1.3';
 const DEF_WORKERS = []; // la lista de personal se carga desde Ajustes (no se publica)
 const H = (h, m) => h * 60 + m;
 const DEF_CFG = {
@@ -125,7 +125,7 @@ function tipoDia(w, s) {
 }
 function calc(w, s) {
   const r = DB.recs[rk(w.id, s)], tipo = tipoDia(w, s);
-  const o = { tipo, atr: 0, ant: 0, he: 0, falla: 0, estado: '', digit: !!r, r };
+  const o = { tipo, atr: 0, ant: 0, he: 0, xp: 0, xs: 0, falla: 0, estado: '', digit: !!r, r };
   if (!r) { o.estado = tipo === 'LAB' ? 'PENDIENTE' : ''; return o; }
   const raw = r.m || ['','','',''], t = raw.map(parseHM);
   const n = raw.filter(x => x).length, err = t.some(x => Number.isNaN(x));
@@ -144,7 +144,11 @@ function calc(w, s) {
     if (orden) o.he = (t[1] - t[0]) + (t[3] - t[2]);
     else if (n === 2 && raw[0] && raw[3] && t[3] > t[0]) o.he = t[3] - t[0];
   }
-  o.falla = (tipo === 'LAB' && n === 0 && !nov) ? 1 : 0;
+  const xr = r.x || ['', ''], xt = xr.map(parseHM), xn = xr.filter(v => v).length;
+  const xerr = xt.some(v => Number.isNaN(v)) || (xn === 2 && xt[1] <= xt[0]);
+  o.xp = 0; o.xs = 0;
+  if (tipo === 'LAB' && xn === 2 && !xerr) { if (r.xsp) o.xs = xt[1] - xt[0]; else o.xp = xt[1] - xt[0]; }
+  o.falla = (tipo === 'LAB' && n === 0 && !nov && !xn) ? 1 : 0;
   let e;
   if (err) e = 'REVISAR: hora mal digitada';
   else if ((tipo === 'NOLAB' || tipo === 'FER') && n > 0) e = 'REVISAR: marca en fin de semana/feriado';
@@ -153,6 +157,8 @@ function calc(w, s) {
   else if (n > 0 && n < 4) e = 'REVISAR: marca incompleta';
   else if (n === 4 && !orden) e = 'REVISAR: horas fuera de orden';
   else if (nov === 'PH' && !(r.ph > 0)) e = 'REVISAR: faltan horas de permiso';
+  else if (xn === 1) e = 'REVISAR: salida intermedia incompleta';
+  else if (xn === 2 && xerr) e = 'REVISAR: salida intermedia mal digitada';
   else if (o.falla) e = 'FALLA';
   else if (nov) e = NOVL[nov];
   else if (n === 4) e = 'OK';
@@ -172,6 +178,8 @@ function chipFor(o) {
   if (o.atr) p.push('Atraso ' + o.atr + '′');
   if (o.ant) p.push('Antic. ' + o.ant + '′');
   if (o.he) p.push('Extra ' + o.he + '′');
+  if (o.xp) p.push('Permiso ' + o.xp + '′');
+  if (o.xs) p.push('Sal. s/perm. ' + o.xs + '′');
   if (e === 'REVISADO') return [p.length ? 'Revisado · ' + p.join(' · ') : 'Revisado', 'c-gray'];
   if (p.length) return [p.join(' · '), 'c-warn'];
   if (e === 'OK') return ['OK', 'c-ok'];
@@ -203,7 +211,8 @@ function marksTxt(o) {
   const r = o.r; if (!r) return 'Sin digitar';
   if (r.sm) return 'Sin marcas';
   const m = (r.m || []).map(x => fmtMark(x) || '—');
-  return m.join(' · ') + (r.nov ? ' · ' + NOVL[r.nov] + (r.nov === 'PH' && r.ph ? ' ' + r.ph + ' h' : '') : '');
+  const x = r.x && r.x.some(v => v) ? ' · Salió ' + (fmtMark(r.x[0]) || '—') + '–' + (fmtMark(r.x[1]) || '—') + (r.xsp ? ' s/perm.' : ' c/perm.') : '';
+  return m.join(' · ') + x + (r.nov ? ' · ' + NOVL[r.nov] + (r.nov === 'PH' && r.ph ? ' ' + r.ph + ' h' : '') : '');
 }
 
 /* ===================== PANTALLA DÍA ===================== */
@@ -256,38 +265,42 @@ function openDig(id, s, from) {
   const r = DB.recs[rk(id, s)];
   const m = r && r.m ? r.m : ['','','',''];
   let box = m.findIndex(x => !x); if (box < 0) box = 0;
-  go('dig', { wid: id, fecha: s, box, fresh: true, from });
+  go('dig', { wid: id, fecha: s, box, fresh: true, from, showX: !!(r && r.x && r.x.some(v => v)) });
 }
 function getRec(create) {
   const k = rk(UI.wid, UI.fecha);
-  if (!DB.recs[k] && create) DB.recs[k] = { m: ['','','',''], nov: '', ph: 0, sm: false, rev: false };
+  if (!DB.recs[k] && create) DB.recs[k] = { m: ['','','',''], nov: '', ph: 0, sm: false, rev: false, x: ['', ''], xsp: false };
   return DB.recs[k];
 }
 function cleanRec() {
   const k = rk(UI.wid, UI.fecha), r = DB.recs[k];
-  if (r && !r.sm && !r.nov && !(r.m || []).some(x => x)) delete DB.recs[k];
+  if (r && !r.sm && !r.nov && !(r.m || []).some(x => x) && !(r.x || []).some(x => x)) delete DB.recs[k];
   else if (r) r.ts = Date.now();
   save();
 }
 const complete = b => b.length === 4 || (b.length === 3 && +b[0] >= 3);
+function slot(r) { if (UI.box < 4) return [r.m, UI.box]; if (!r.x) r.x = ['', '']; return [r.x, UI.box - 4]; }
 function key(d) {
   const r = getRec(true); r.sm = false; r.rev = false;
-  let b = UI.fresh ? '' : (r.m[UI.box] || '');
+  const [arr, j] = slot(r);
+  let b = UI.fresh ? '' : (arr[j] || '');
   UI.fresh = false;
   if (complete(b)) b = '';
-  b += d; r.m[UI.box] = b;
+  b += d; arr[j] = b;
   if (complete(b)) {
     if (Number.isNaN(parseHM(b))) { if (navigator.vibrate) navigator.vibrate(150); toast('Hora no válida'); }
-    else if (UI.box < 3) { UI.box++; UI.fresh = true; }
+    else if (UI.box < 3 || UI.box === 4) { UI.box++; UI.fresh = true; }
   }
   cleanRec(); render();
 }
-function bksp() { const r = getRec(false); if (!r) return; const b = r.m[UI.box] || ''; r.m[UI.box] = b.slice(0, -1); UI.fresh = false; r.rev = false; cleanRec(); render(); }
-function vacia() { const r = getRec(false); if (r) { r.m[UI.box] = ''; r.rev = false; cleanRec(); } if (UI.box < 3) { UI.box++; UI.fresh = true; } render(); }
+function bksp() { const r = getRec(false); if (!r) return; const [arr, j] = slot(r); const b = arr[j] || ''; arr[j] = b.slice(0, -1); UI.fresh = false; r.rev = false; cleanRec(); render(); }
+function vacia() { const r = getRec(false); if (r) { const [arr, j] = slot(r); arr[j] = ''; r.rev = false; cleanRec(); } if (UI.box < 3 || UI.box === 4) { UI.box++; UI.fresh = true; } render(); }
+function togX() { UI.showX = !UI.showX; if (UI.showX) { UI.box = 4; UI.fresh = true; } else if (UI.box > 3) { UI.box = 0; UI.fresh = true; } render(); }
+function setXsp(v) { const r = getRec(true); r.xsp = v; r.rev = false; cleanRec(); render(); }
 function selBox(i) { UI.box = i; UI.fresh = true; render(); }
 function setNov(n) {
   const r = getRec(true); r.rev = false;
-  if (n === 'SM') { const on = !r.sm; r.sm = on; if (on) { r.m = ['','','','']; r.nov = ''; } }
+  if (n === 'SM') { const on = !r.sm; r.sm = on; if (on) { r.m = ['','','','']; r.nov = ''; r.x = ['', '']; UI.showX = false; if (UI.box > 3) UI.box = 0; } }
   else { r.nov = r.nov === n ? '' : n; r.sm = false; if (r.nov !== 'PH') r.ph = 0; }
   cleanRec(); render();
   if (n === 'PH' && r.nov === 'PH') setTimeout(() => { const el = document.getElementById('ph'); if (el) el.focus(); }, 50);
@@ -300,6 +313,7 @@ function calcHTML(o) {
   return `<div class="calc"><div><div class="t">Atraso</div><div class="v" style="color:${o.atr ? '#B91C1C' : '#9CA3AF'}">${f(o.atr)}</div></div>
     <div><div class="t">Salida antic.</div><div class="v" style="color:${o.ant ? '#B91C1C' : '#9CA3AF'}">${f(o.ant)}</div></div>
     <div><div class="t">Hora extra</div><div class="v" style="color:${o.he ? '#15803D' : '#9CA3AF'}">${f(o.he)}</div></div></div>
+    ${o.xp || o.xs ? `<div class="estado c-nov">Salida intermedia: ${o.xp ? o.xp + ' min con permiso' : o.xs + ' min sin permiso'}</div>` : ''}
     ${e ? `<div class="estado ${ec}">${esc(e === 'PENDIENTE' ? 'Sin digitar' : e)}</div>` : ''}`;
 }
 function scrDig() {
@@ -307,11 +321,14 @@ function scrDig() {
   const m = r && r.m ? r.m : ['','','',''], hr = DB.cfg.horario[wd(s)];
   const act = activos(s), pos = act.findIndex(x => x.id === w.id) + 1;
   const names = ['Entrada mañana', 'Salida colación', 'Regreso colación', 'Salida tarde'];
-  const boxes = m.map((b, i) => {
+  const bx = (b, i, label) => {
     let v = b ? (complete(b) ? fmtMark(b) : (b.length <= 2 ? b : b.slice(0, -2) + ':' + b.slice(-2))) : '';
     const bad = b && complete(b) && Number.isNaN(parseHM(b));
-    return `<button class="box ${UI.box === i ? 'on' : ''} ${bad ? 'bad' : ''}" onclick="selBox(${i})"><div class="t">${names[i]}${hr ? ' · ' + hm(hr[i]) : ''}</div><div class="v">${esc(v)}${UI.box === i ? '<span style="color:#F59E0B">_</span>' : ''}</div></button>`;
-  }).join('');
+    return `<button class="box ${UI.box === i ? 'on' : ''} ${bad ? 'bad' : ''}" onclick="selBox(${i})"><div class="t">${label}</div><div class="v">${esc(v)}${UI.box === i ? '<span style="color:#F59E0B">_</span>' : ''}</div></button>`;
+  };
+  const boxes = m.map((b, i) => bx(b, i, names[i] + (hr ? ' · ' + hm(hr[i]) : ''))).join('');
+  const xr = r && r.x ? r.x : ['', ''];
+  const xboxes = UI.showX ? bx(xr[0], 4, 'Salió (autorización)') + bx(xr[1], 5, 'Volvió') : '';
   const nv = r ? r.nov : '', sm = r && r.sm;
   return `<div class="top"><div class="row">
       <button class="ibtn" aria-label="Volver" onclick="back()">‹</button>
@@ -326,7 +343,9 @@ function scrDig() {
         <button class="tg ${nv === 'PD' ? 'on' : ''}" onclick="setNov('PD')">Permiso día</button>
         <button class="tg ${nv === 'LIC' ? 'on' : ''}" onclick="setNov('LIC')">Licencia</button>
         <button class="tg ${sm ? 'on' : ''}" onclick="setNov('SM')">Sin marcas</button>
+        <button class="tg ${UI.showX ? 'on' : ''}" onclick="togX()">Salida intermedia</button>
       </div>
+      ${UI.showX ? `<div class="chips"><button class="tg ${r && r.xsp ? '' : 'on'}" onclick="setXsp(false)">Con permiso</button><button class="tg ${r && r.xsp ? 'on' : ''}" onclick="setXsp(true)">Sin permiso</button></div><div class="boxes">${xboxes}</div>` : ''}
       ${nv === 'PH' ? `<div class="row"><label for="ph" class="lbl" style="margin:0">Horas de permiso</label><input id="ph" class="field" style="width:110px" inputmode="decimal" value="${r.ph || ''}" placeholder="Ej: 1,5" oninput="setPH(this.value)"></div>` : ''}
       ${o.estado.startsWith('REVISAR') ? `<button class="btn sec" onclick="marcarRev(${w.id},'${s}',true)">Marcar como revisado</button>` : ''}
       ${r ? `<button class="btn sec" style="color:#991B1B" onclick="borrarRec()">Borrar lo digitado en este día</button>` : ''}
@@ -466,10 +485,11 @@ const dec = (v, n) => (v ? v.toFixed(n == null ? 2 : n) : '0').replace('.', ',')
 const csv = rows => '﻿' + rows.map(r => r.map(csvCell).join(';')).join('\r\n');
 const stamp = () => DB.cfg.ini.replace(/-/g, '') + '-' + DB.cfg.fin.replace(/-/g, '');
 function expRegistro() {
-  const rows = [['Id','RUT','Nombre','Fecha','Día','Sem','Entrada','Sal. colación','Reg. colación','Salida','Novedad','Permiso hrs','Revisado','Tipo día','Atraso (min)','Sal. antic. (min)','H. extra (min)','Falla','Estado']];
+  const rows = [['Id','RUT','Nombre','Fecha','Día','Sem','Entrada','Sal. colación','Reg. colación','Salida','Salió','Volvió','Salida interm.','Novedad','Permiso hrs','Revisado','Tipo día','Atraso (min)','Sal. antic. (min)','H. extra (min)','Sal. interm. c/perm. (min)','Sal. interm. s/perm. (min)','Falla','Estado']];
   for (const w of DB.workers) for (const s of periodDays()) {
     const o = calc(w, s), r = o.r || {}, m = r.m || ['','','',''];
-    rows.push([w.id, w.rut, w.nombre, dmy(s), DN[wd(s)], semana(s), ...m.map(fmtMark), r.nov ? NOVL[r.nov] : '', r.nov === 'PH' ? dec(r.ph, 1) : '', r.rev ? 'S' : '', o.tipo, o.atr, o.ant, o.he, o.falla, o.estado]);
+    const x = r.x || ['', ''];
+    rows.push([w.id, w.rut, w.nombre, dmy(s), DN[wd(s)], semana(s), ...m.map(fmtMark), ...x.map(fmtMark), x.some(v => v) ? (r.xsp ? 'S/P' : 'C/P') : '', r.nov ? NOVL[r.nov] : '', r.nov === 'PH' ? dec(r.ph, 1) : '', r.rev ? 'S' : '', o.tipo, o.atr, o.ant, o.he, o.xp, o.xs, o.falla, o.estado]);
   }
   share('Registro_' + stamp() + '.csv', csv(rows), 'text/csv');
 }
@@ -478,15 +498,15 @@ function expResumen() {
   const C = ['HORAS EXTRAS', 'PERMIS. HRS', 'PERMIS. DIAS', 'FALLAS', 'HORAS ATRASOS', 'LICENCIA'];
   const head = ['N°', 'RUT', 'NOMBRE', 'INGRESO'];
   for (let k = 1; k <= nw; k++) { const ds = days.filter(s => semana(s) === k); C.forEach(c => head.push('S' + k + ' (' + ds[0].slice(8,10) + '/' + ds[0].slice(5,7) + ' al ' + ds[ds.length-1].slice(8,10) + '/' + ds[ds.length-1].slice(5,7) + ') ' + c)); }
-  C.forEach(c => head.push('TOTAL ' + c)); head.push('SAL. ANTIC. (HRS, incluidas en atrasos)', 'PEND. REVISAR', 'SIN DIGITAR');
+  C.forEach(c => head.push('TOTAL ' + c)); head.push('SAL. ANTIC. Y SIN PERMISO (HRS, incluidas en atrasos)', 'PEND. REVISAR', 'SIN DIGITAR');
   const rows = [head];
   for (const w of DB.workers) {
     const S = Array.from({ length: nw + 1 }, () => [0, 0, 0, 0, 0, 0]); let ant = 0, rev = 0, pend = 0;
     for (const s of days) {
       const o = calc(w, s), r = o.r || {}, k = semana(s), a = S[k];
-      a[0] += o.he / 60; if (r.nov === 'PH') a[1] += +r.ph || 0; if (r.nov === 'PD') a[2]++; a[3] += o.falla;
-      a[4] += (o.atr + o.ant) / 60; if (r.nov === 'LIC') a[5]++;
-      ant += o.ant / 60; if (o.estado.startsWith('REVISAR')) rev++; if (o.estado === 'PENDIENTE') pend++;
+      a[0] += o.he / 60; if (r.nov === 'PH') a[1] += +r.ph || 0; a[1] += o.xp / 60; if (r.nov === 'PD') a[2]++; a[3] += o.falla;
+      a[4] += (o.atr + o.ant + o.xs) / 60; if (r.nov === 'LIC') a[5]++;
+      ant += (o.ant + o.xs) / 60; if (o.estado.startsWith('REVISAR')) rev++; if (o.estado === 'PENDIENTE') pend++;
     }
     const row = [w.id, w.rut, w.nombre, w.ingreso ? dmy(w.ingreso) : ''], T = [0, 0, 0, 0, 0, 0];
     for (let k = 1; k <= nw; k++) S[k].forEach((v, i) => { T[i] += v; row.push([0, 1, 4].includes(i) ? dec(v) : v); });
