@@ -68,7 +68,7 @@ table.h input{width:100%;border:1px solid #D1D5DB;border-radius:6px;height:34px;
 <script>
 'use strict';
 /* ===================== DATOS POR DEFECTO ===================== */
-const VERSION = 'v1.1';
+const VERSION = 'v1.2';
 const DEF_WORKERS = []; // la lista de personal se carga desde Ajustes (no se publica)
 const H = (h, m) => h * 60 + m;
 const DEF_CFG = {
@@ -79,11 +79,14 @@ const DEF_CFG = {
             [H(8,0),H(13,0),H(14,0),H(17,0)], null, null],
   feriados: ['2026-12-08', '2026-12-25', '2027-01-01']
 };
+// Feriados nacionales 2027 (se agregan una sola vez a la configuración guardada)
+const FER_2027 = ['2027-01-01','2027-03-26','2027-03-27','2027-05-01','2027-05-21','2027-06-21','2027-06-28','2027-07-16','2027-08-15','2027-09-17','2027-09-18','2027-09-19','2027-10-11','2027-10-31','2027-11-01','2027-12-08','2027-12-25'];
 const KEY = 'asistencia_sercoin_v1';
 let DB;
 function load() {
   try { DB = JSON.parse(localStorage.getItem(KEY)); } catch (e) { DB = null; }
   if (!DB || !DB.cfg) DB = { cfg: JSON.parse(JSON.stringify(DEF_CFG)), workers: JSON.parse(JSON.stringify(DEF_WORKERS)), recs: {}, backup: null };
+  if (!DB.cfg.fer2027) { FER_2027.forEach(f => { if (!DB.cfg.feriados.includes(f)) DB.cfg.feriados.push(f); }); DB.cfg.fer2027 = true; save(); }
 }
 function save() {
   try { localStorage.setItem(KEY, JSON.stringify(DB)); }
