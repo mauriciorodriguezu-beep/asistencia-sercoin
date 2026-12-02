@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1F2A44">
+<title>Borrar datos de prueba - Asistencia Sercoin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#F4F5F7;color:#111827;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.top{background:#1F2A44;color:#fff;padding:16px;font-size:18px;font-weight:700}
+main{max-width:480px;margin:0 auto;padding:14px;display:flex;flex-direction:column;gap:12px}
+p{margin:0;font-size:14px;line-height:1.45}
+button,a.btn{height:50px;border:0;border-radius:10px;background:#B91C1C;color:#fff;font-size:16px;font-weight:600;display:flex;align-items:center;justify-content:center;text-decoration:none}
+a.btn{background:#fff;color:#1F2A44;border:1px solid #CBD5E1}
+.box{background:#fff;border-radius:10px;padding:12px;font-size:14px}
+</style>
+</head>
+<body>
+<div class="top">Borrar lo digitado</div>
+<main>
+<div class="box" id="info">Revisando…</div>
+<p>Se borran todas las horas, permisos, licencias y salidas digitadas. <b>Se mantienen</b> la lista de trabajadores, el horario, el período y los feriados.</p>
+<button id="b" onclick="borrar()">Borrar lo digitado</button>
+<a class="btn" href="./">Volver a la app</a>
+</main>
+<script>
+'use strict';
+const KEY = 'asistencia_sercoin_v1';
+let db = null;
+try { db = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+const n = db && db.recs ? Object.keys(db.recs).length : 0;
+document.getElementById('info').textContent = db && db.cfg
+  ? 'Hay ' + n + ' día(s) digitados y ' + (db.workers || []).length + ' trabajadores en este teléfono.'
+  : 'Este teléfono no tiene datos de la app.';
+if (!n) document.getElementById('b').style.display = 'none';
+function borrar() {
+  if (!confirm('¿Borrar los ' + n + ' día(s) digitados? Esto no se puede deshacer.')) return;
+  db.recs = {}; db.backup = null;
+  localStorage.setItem(KEY, JSON.stringify(db));
+  document.getElementById('info').textContent = 'Listo: se borró lo digitado. Quedan ' + (db.workers || []).length + ' trabajadores.';
+  document.getElementById('b').style.display = 'none';
+}
+</script>
+</body>
+</html>
